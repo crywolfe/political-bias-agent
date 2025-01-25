@@ -1,0 +1,66 @@
+2025-01-25 15:11:11,900 - DEBUG - load_ssl_context verify=True cert=None trust_env=True http2=False
+2025-01-25 15:11:11,901 - DEBUG - load_verify_locations cafile='/Users/conduit/.pyenv/versions/3.12.7/lib/python3.12/site-packages/certifi/cacert.pem'
+2025-01-25 15:11:11,907 - DEBUG - Initializing server 'political-bias-analyzer'
+2025-01-25 15:11:11,907 - DEBUG - Registering handler for ListToolsRequest
+2025-01-25 15:11:11,907 - DEBUG - Registering handler for CallToolRequest
+2025-01-25 15:11:11,907 - DEBUG - Registering handler for ListResourcesRequest
+2025-01-25 15:11:11,907 - DEBUG - Registering handler for ReadResourceRequest
+2025-01-25 15:11:11,907 - DEBUG - Registering handler for PromptListRequest
+2025-01-25 15:11:11,907 - DEBUG - Registering handler for GetPromptRequest
+2025-01-25 15:11:26,246 - DEBUG - Initializing LLM
+2025-01-25 15:11:26,246 - DEBUG - Sending prompt to Ollama: Analyze this political text for biases. Follow this JSON format:
+    {
+        "biased_phrases": [{"phrase": string, "type": "framing|laden_term|context"}],
+        "sentiment_imbalance": float (-1 to 1),
+        "context_imbalance": float (0-1)
+    }
+
+    Text: The Democratic Party is corrupt and only cares about special interests.
+2025-01-25 15:11:26,246 - DEBUG - connect_tcp.started host='localhost' port=11434 local_address=None timeout=None socket_options=None
+2025-01-25 15:11:26,249 - DEBUG - connect_tcp.complete return_value=<httpcore._backends.sync.SyncStream object at 0x1104ee870>
+2025-01-25 15:11:26,249 - DEBUG - send_request_headers.started request=<Request [b'POST']>
+2025-01-25 15:11:26,249 - DEBUG - send_request_headers.complete
+2025-01-25 15:11:26,249 - DEBUG - send_request_body.started request=<Request [b'POST']>
+2025-01-25 15:11:26,249 - DEBUG - send_request_body.complete
+2025-01-25 15:11:26,249 - DEBUG - receive_response_headers.started request=<Request [b'POST']>
+2025-01-25 15:11:33,074 - DEBUG - receive_response_headers.complete return_value=(b'HTTP/1.1', 200, b'OK', [(b'Content-Type', b'application/json; charset=utf-8'), (b'Date', b'Sat, 25 Jan 2025 21:11:33 GMT'), (b'Transfer-Encoding', b'chunked')])
+2025-01-25 15:11:33,075 - INFO - HTTP Request: POST http://localhost:11434/api/generate "HTTP/1.1 200 OK"
+2025-01-25 15:11:33,075 - DEBUG - receive_response_body.started request=<Request [b'POST']>
+2025-01-25 15:11:33,075 - DEBUG - receive_response_body.complete
+2025-01-25 15:11:33,075 - DEBUG - response_closed.started
+2025-01-25 15:11:33,076 - DEBUG - response_closed.complete
+2025-01-25 15:11:33,076 - DEBUG - Raw response from Ollama: model='llama3.1:latest' created_at='2025-01-25T21:11:33.072552Z' done=True done_reason='stop' total_duration=6822778084 load_duration=18111000 prompt_eval_count=92 prompt_eval_duration=161000000 eval_count=358 eval_duration=6642000000 response='Here\'s the analysis of the text for biases in the specified JSON format:\n\n```\n{\n  "biased_phrases": [\n    {\n      "phrase": "The Democratic Party",\n      "type": "laden_term"\n    },\n    {\n      "phrase": "corrupt",\n      "type": "framing"\n    },\n    {\n      "phrase": "special interests",\n      "type": "laden_term"\n    }\n  ],\n  "sentiment_imbalance": -1.0,\n  "context_imbalance": 0.8\n}\n```\n\nHere\'s a breakdown of the analysis:\n\n* **Biased phrases:**\n\t+ The phrase "The Democratic Party" is considered a laden term because it uses a specific party name, which can create an emotional response and bias in readers who are not familiar with or do not like that party.\n\t+ The word "corrupt" is considered a framing term because it sets a negative tone for the rest of the statement. It implies that the Democratic Party has engaged in unethical behavior, which is a value judgment.\n\t+ The phrase "special interests" is also considered a laden term because it can be perceived as pejorative and imply that certain groups are prioritizing their own interests over the greater good.\n* **Sentiment imbalance:** -1.0 indicates a strongly negative sentiment towards the Democratic Party, which suggests a biased perspective.\n* **Context imbalance:** 0.8 indicates a moderate to high level of context bias, suggesting that the statement is likely to be interpreted in a way that favors one side (in this case, the Republican or conservative viewpoint) over another. This could be due to the use of value-laden terms and framing language, which can influence how readers perceive the information presented.' context=[128006, 882, 128007, 271, 2127, 56956, 420, 5054, 1495, 369, 50183, 13, 11359, 420, 4823, 3645, 512, 262, 341, 286, 330, 65401, 58829, 2315, 794, 62853, 28810, 794, 925, 11, 330, 1337, 794, 330, 1658, 6605, 91, 89651, 17922, 91, 2196, 9388, 1282, 286, 330, 25526, 3904, 18377, 22298, 794, 2273, 10505, 16, 311, 220, 16, 1350, 286, 330, 2196, 18377, 22298, 794, 2273, 320, 15, 12, 16, 340, 262, 557, 262, 2991, 25, 578, 11650, 8722, 374, 22681, 323, 1193, 34672, 922, 3361, 12034, 13, 128009, 128006, 78191, 128007, 271, 8586, 596, 279, 6492, 315, 279, 1495, 369, 50183, 304, 279, 5300, 4823, 3645, 1473, 14196, 4077, 517, 220, 330, 65401, 58829, 2315, 794, 2330, 262, 341, 415, 330, 28810, 794, 330, 791, 11650, 8722, 761, 415, 330, 1337, 794, 330, 89651, 17922, 702, 262, 1173, 262, 341, 415, 330, 28810, 794, 330, 6133, 6722, 761, 415, 330, 1337, 794, 330, 1658, 6605, 702, 262, 1173, 262, 341, 415, 330, 28810, 794, 330, 15495, 12034, 761, 415, 330, 1337, 794, 330, 89651, 17922, 702, 262, 457, 220, 3291, 220, 330, 25526, 3904, 18377, 22298, 794, 482, 16, 13, 15, 345, 220, 330, 2196, 18377, 22298, 794, 220, 15, 13, 23, 198, 534, 14196, 19884, 8586, 596, 264, 31085, 315, 279, 6492, 1473, 9, 3146, 37196, 1503, 32847, 25, 1035, 197, 10, 578, 17571, 330, 791, 11650, 8722, 1, 374, 6646, 264, 82787, 4751, 1606, 433, 5829, 264, 3230, 4717, 836, 11, 902, 649, 1893, 459, 14604, 2077, 323, 15837, 304, 13016, 889, 527, 539, 11537, 449, 477, 656, 539, 1093, 430, 4717, 627, 197, 10, 578, 3492, 330, 6133, 6722, 1, 374, 6646, 264, 59049, 4751, 1606, 433, 7437, 264, 8389, 16630, 369, 279, 2800, 315, 279, 5224, 13, 1102, 24897, 430, 279, 11650, 8722, 706, 17045, 304, 89735, 7865, 11, 902, 374, 264, 907, 19971, 627, 197, 10, 578, 17571, 330, 15495, 12034, 1, 374, 1101, 6646, 264, 82787, 4751, 1606, 433, 649, 387, 26617, 439, 1069, 73, 63465, 323, 34608, 430, 3738, 5315, 527, 45777, 4954, 872, 1866, 12034, 927, 279, 7191, 1695, 627, 9, 3146, 32458, 3904, 68331, 68063, 482, 16, 13, 15, 15151, 264, 16917, 8389, 27065, 7119, 279, 11650, 8722, 11, 902, 13533, 264, 48761, 13356, 627, 9, 3146, 2014, 68331, 68063, 220, 15, 13, 23, 15151, 264, 24070, 311, 1579, 2237, 315, 2317, 15837, 11, 23377, 430, 279, 5224, 374, 4461, 311, 387, 33398, 304, 264, 1648, 430, 54947, 832, 3185, 320, 258, 420, 1162, 11, 279, 9540, 477, 15692, 59485, 8, 927, 2500, 13, 1115, 1436, 387, 4245, 311, 279, 1005, 315, 907, 2922, 21825, 3878, 323, 59049, 4221, 11, 902, 649, 10383, 1268, 13016, 45493, 279, 2038, 10666, 13]
+2025-01-25 15:11:33,076 - DEBUG - Response type: <class 'ollama._types.GenerateResponse'>
+2025-01-25 15:11:33,076 - DEBUG - Response keys: N/A
+2025-01-25 15:11:33,076 - DEBUG - Response text: Here's the analysis of the text for biases in the specified JSON format:
+
+```
+{
+  "biased_phrases": [
+    {
+      "phrase": "The Democratic Party",
+      "type": "laden_term"
+    },
+    {
+      "phrase": "corrupt",
+      "type": "framing"
+    },
+    {
+      "phrase": "special interests",
+      "type": "laden_term"
+    }
+  ],
+  "sentiment_imbalance": -1.0,
+  "context_imbalance": 0.8
+}
+```
+
+Here's a breakdown of the analysis:
+
+* **Biased phrases:**
+	+ The phrase "The Democratic Party" is considered a laden term because it uses a specific party name, which can create an emotional response and bias in readers who are not familiar with or do not like that party.
+	+ The word "corrupt" is considered a framing term because it sets a negative tone for the rest of the statement. It implies that the Democratic Party has engaged in unethical behavior, which is a value judgment.
+	+ The phrase "special interests" is also considered a laden term because it can be perceived as pejorative and imply that certain groups are prioritizing their own interests over the greater good.
+* **Sentiment imbalance:** -1.0 indicates a strongly negative sentiment towards the Democratic Party, which suggests a biased perspective.
+* **Context imbalance:** 0.8 indicates a moderate to high level of context bias, suggesting that the statement is likely to be interpreted in a way that favors one side (in this case, the Republican or conservative viewpoint) over another. This could be due to the use of value-laden terms and framing language, which can influence how readers perceive the information presented.
+2025-01-25 15:11:33,076 - ERROR - JSON Decode Error: Expecting value: line 1 column 1 (char 0)

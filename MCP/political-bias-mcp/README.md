@@ -67,6 +67,7 @@ This tool analyzes the political bias of the input text.
         *   `phrase_weight` (float, optional, default: 0.15): Weight for biased phrases count.
         *   `sentiment_weight` (float, optional, default: 0.4): Weight for sentiment imbalance.
         *   `context_weight` (float, optional, default: 0.45): Weight for context imbalance.
+
 **Output:**
 
 *   `PoliticalBiasResponse`: An object containing the analysis results, with the following structure:
@@ -92,6 +93,15 @@ This tool analyzes the political bias of the input text.
     *   `bias_indicators`: A list of identified bias indicators.
     *   `mitigations`: A list of recommendations to mitigate the identified biases.
     *   `fairness_score`: A score indicating the fairness of the text (higher is better).
+
+**Fairness Score Calculation:**
+The fairness score is calculated using a comprehensive approach that considers:
+- Number of biased phrases (with logarithmic scaling)
+- Sentiment imbalance
+- Context imbalance
+- Severity of bias
+
+The calculation ensures a minimum score of 0.3 to prevent overly harsh penalties while providing a nuanced assessment of text bias.
 
 **Example Usage (from an MCP client):**
 

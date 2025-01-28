@@ -1,4 +1,4 @@
-from typing import Dict, Any
+from typing import Dict, Any, Optional
 from ollama import Client
 from models import (
     PoliticalBiasResponse,
@@ -7,13 +7,11 @@ from models import (
     PoliticalBiasRequest,
 )
 import json
-import sys
 import os
 import re
 import math
 from pydantic_ai import Agent
 import logging
-from typing import Optional
 
 # Ensure logging directory exists
 log_dir = os.path.join(os.path.dirname(__file__), '..', 'logs')

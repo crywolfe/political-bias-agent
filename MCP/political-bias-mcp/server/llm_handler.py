@@ -247,8 +247,32 @@ class PoliticalBiasAgent(Agent):
             ]
             logging.debug(f"Bias indicators: {bias_indicators}")
 
-            # Calculate total severity
-            total_severity = sum(indicator.severity_score for indicator in bias_indicators)
+            # Calculate total severity with weighted components
+            num_phrases = len(bias_indicators)
+            total_severity_score = sum(indicator.severity_score for indicator in bias_indicators)
+            sentiment_imbalance = abs(float(analysis.get("sentiment_imbalance", 0.0)))
+            context_imbalance = float(analysis.get("context_imbalance", 0.0))
+
+            # Weighted calculation of fairness score
+            # Base penalty for number of biased phrases
+            phrase_penalty = min(0.5, num_phrases * 0.15)
+            
+            # Penalty for sentiment and context imbalance
+            sentiment_penalty = sentiment_imbalance * 0.3
+            context_penalty = context_imbalance * 0.2
+            
+            # Severity-based penalty
+            severity_penalty = min(0.5, total_severity_score)
+
+            # Calculate fairness score
+            fairness_score = max(0.0, 1.0 - (phrase_penalty + sentiment_penalty + context_penalty + severity_penalty))
+            
+            logging.debug(f"Fairness score components:")
+            logging.debug(f"- Phrases: {phrase_penalty}")
+            logging.debug(f"- Sentiment Imbalance: {sentiment_penalty}")
+            logging.debug(f"- Context Imbalance: {context_penalty}")
+            logging.debug(f"- Severity: {severity_penalty}")
+            logging.debug(f"- Final Fairness Score: {fairness_score}")
 
             # Create response
             response = PoliticalBiasResponse(
@@ -257,7 +281,7 @@ class PoliticalBiasAgent(Agent):
                     self._get_mitigation_recommendation(phrase)
                     for phrase in analysis.get("biased_phrases", [])
                 ],
-                fairness_score=1.0 - min(1.0, total_severity),
+                fairness_score=fairness_score,
             )
             logging.debug(f"Final PoliticalBiasResponse: {response.model_dump_json(indent=2)}")
             return response

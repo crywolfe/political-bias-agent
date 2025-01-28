@@ -10,6 +10,7 @@ import json
 import sys
 import os
 import re
+import math
 from pydantic_ai import Agent
 import logging
 from typing import Optional
@@ -29,17 +30,18 @@ logging.basicConfig(
 client = Client(host="http://localhost:11434")
 
 def calculate_severity(analysis: Dict[str, Any], config: Dict[str, Any]) -> float:
-    """Calculate bias severity using weighted combination of factors and config thresholds"""
+    """
+    Calculate bias severity using a more nuanced weighted combination of factors.
+    
+    Severity increases with:
+    - Number of biased phrases
+    - Intensity of sentiment imbalance
+    - Contextual bias
+    
+    Returns a score between 0.0 and 1.0, where higher values indicate more significant bias.
+    """
     logging.debug(f"Calculating severity with analysis: {analysis}")
     logging.debug(f"Using config: {config}")
-
-    thresholds = config.get("thresholds", {})
-    weights = config.get("weights", {})
-
-    severity_threshold = thresholds.get("severity", 0.7)
-    phrase_weight = weights.get("phrase_weight", 0.15)
-    sentiment_weight = weights.get("sentiment_weight", 0.4)
-    context_weight = weights.get("context_weight", 0.45)
 
     # Ensure biased_phrases is a list
     biased_phrases = analysis.get("biased_phrases", [])
@@ -47,18 +49,54 @@ def calculate_severity(analysis: Dict[str, Any], config: Dict[str, Any]) -> floa
         logging.warning(f"Invalid biased_phrases type: {type(biased_phrases)}")
         biased_phrases = []
 
-    # Calculate severity with more robust checks
+    # No bias detected
+    if not biased_phrases:
+        return 0.0
+
+    # Calculate severity for each biased phrase
     try:
-        severity = min(
-            1.0,
-            len(biased_phrases) * phrase_weight
-            + abs(float(analysis.get("sentiment_imbalance", 0))) * sentiment_weight
-            + float(analysis.get("context_imbalance", 0)) * context_weight
-        )
-        logging.debug(f"Calculated raw severity: {severity}")
-        final_severity = severity if severity >= severity_threshold else 0.0
-        logging.debug(f"Final severity after threshold: {final_severity}")
-        return final_severity
+        # Base severity calculation for each phrase
+        def calculate_phrase_severity(phrase: Dict[str, str]) -> float:
+            # Severity based on bias type
+            type_severity_map = {
+                "laden_term": 0.5,     # Emotionally charged language
+                "framing": 0.4,         # Perspective-skewing language
+                "context": 0.6,         # Contextual manipulation
+                "unknown": 0.3          # Default for unclassified bias
+            }
+            
+            # Get base severity for the phrase type
+            base_severity = type_severity_map.get(phrase.get("type", "unknown"), 0.3)
+            
+            # Adjust severity based on phrase characteristics
+            # For example, more extreme language increases severity
+            extreme_keywords = ["always", "never", "worst", "best", "absolutely"]
+            if any(keyword in phrase.get("phrase", "").lower() for keyword in extreme_keywords):
+                base_severity *= 1.2
+            
+            return min(1.0, base_severity)
+
+        # Calculate individual phrase severities
+        phrase_severities = [calculate_phrase_severity(phrase) for phrase in biased_phrases]
+        
+        # Overall severity is the maximum of individual phrase severities
+        severity = max(phrase_severities)
+        
+        # Additional context and sentiment adjustments
+        sentiment_imbalance = abs(float(analysis.get("sentiment_imbalance", 0)))
+        context_imbalance = float(analysis.get("context_imbalance", 0))
+        
+        # Adjust severity based on sentiment and context
+        severity = min(1.0, severity + (sentiment_imbalance * 0.3) + (context_imbalance * 0.2))
+        
+        logging.debug(f"Severity calculation:")
+        logging.debug(f"- Phrase Severities: {phrase_severities}")
+        logging.debug(f"- Sentiment Imbalance: {sentiment_imbalance}")
+        logging.debug(f"- Context Imbalance: {context_imbalance}")
+        logging.debug(f"Final Severity: {severity}")
+        
+        return round(severity, 2)
+    
     except (TypeError, ValueError) as e:
         logging.error(f"Error calculating severity: {e}")
         return 0.0
@@ -253,19 +291,28 @@ class PoliticalBiasAgent(Agent):
             sentiment_imbalance = abs(float(analysis.get("sentiment_imbalance", 0.0)))
             context_imbalance = float(analysis.get("context_imbalance", 0.0))
 
-            # Weighted calculation of fairness score
-            # Base penalty for number of biased phrases
-            phrase_penalty = min(0.5, num_phrases * 0.15)
-            
-            # Penalty for sentiment and context imbalance
-            sentiment_penalty = sentiment_imbalance * 0.3
-            context_penalty = context_imbalance * 0.2
-            
-            # Severity-based penalty
-            severity_penalty = min(0.5, total_severity_score)
+            # Comprehensive fairness score calculation
+            # Base fairness starts at 1.0
+            fairness_score = 1.0
 
-            # Calculate fairness score
-            fairness_score = max(0.0, 1.0 - (phrase_penalty + sentiment_penalty + context_penalty + severity_penalty))
+            # Phrase penalty: Logarithmic scaling with a softer approach
+            phrase_penalty = min(0.3, math.log1p(num_phrases) * 0.1)
+            fairness_score -= phrase_penalty
+
+            # Sentiment imbalance: Use absolute value and cap
+            sentiment_penalty = min(0.3, abs(sentiment_imbalance) * 0.4)
+            fairness_score -= sentiment_penalty
+
+            # Context imbalance: Soft penalty
+            context_penalty = min(0.2, context_imbalance * 0.3)
+            fairness_score -= context_penalty
+
+            # Severity penalty: Scaled root to reduce harshness
+            severity_penalty = min(0.3, math.sqrt(total_severity_score * 0.5))
+            fairness_score -= severity_penalty
+
+            # Ensure score doesn't go below 0.3 to prevent overly harsh penalties
+            fairness_score = max(0.3, fairness_score)
             
             logging.debug(f"Fairness score components:")
             logging.debug(f"- Phrases: {phrase_penalty}")

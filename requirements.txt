@@ -1,3 +1,0 @@
-ollama==0.4.7
-pydantic==2.10.1
-fastmcp==1.2.0
